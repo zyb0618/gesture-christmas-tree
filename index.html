@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <title>手势圣诞树 · Merry Christmas</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body data-clean="false">
+    <!-- Festive top fairy-light garland & ambient snow (hidden in clean recording mode) -->
+    <div class="xmas-decor" aria-hidden="true">
+      <svg class="xmas-garland" viewBox="0 0 1440 72" preserveAspectRatio="none">
+        <path class="garland-wire" d="M-20,6 Q180,58 360,18 T720,20 T1080,18 T1460,8" />
+        <g class="garland-bulbs">
+          <circle class="bulb b-gold" cx="72" cy="24" r="4.2" />
+          <circle class="bulb b-red" cx="168" cy="36" r="4.5" />
+          <circle class="bulb b-pine" cx="264" cy="34" r="4.2" />
+          <circle class="bulb b-warm" cx="360" cy="18" r="4.6" />
+          <circle class="bulb b-red" cx="456" cy="26" r="4.2" />
+          <circle class="bulb b-gold" cx="552" cy="34" r="4.8" />
+          <circle class="bulb b-pine" cx="648" cy="28" r="4.2" />
+          <circle class="bulb b-warm" cx="720" cy="20" r="4.8" />
+          <circle class="bulb b-red" cx="816" cy="32" r="4.4" />
+          <circle class="bulb b-gold" cx="912" cy="36" r="4.5" />
+          <circle class="bulb b-pine" cx="1008" cy="26" r="4.2" />
+          <circle class="bulb b-warm" cx="1080" cy="18" r="4.6" />
+          <circle class="bulb b-red" cx="1184" cy="30" r="4.4" />
+          <circle class="bulb b-gold" cx="1288" cy="30" r="4.5" />
+          <circle class="bulb b-pine" cx="1384" cy="18" r="4.2" />
+        </g>
+      </svg>
+      <div class="xmas-motes">
+        <span class="mote m1">❄</span>
+        <span class="mote m2">✦</span>
+        <span class="mote m3">❄</span>
+        <span class="mote m4">✧</span>
+        <span class="mote m5">❄</span>
+        <span class="mote m6">✦</span>
+        <span class="mote m7">❄</span>
+        <span class="mote m8">✧</span>
+      </div>
+    </div>
+
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" /></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" /></symbol>
+      <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></symbol>
+      <symbol id="i-rec" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" /></symbol>
+      <symbol id="i-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1.5" /></symbol>
+      <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" /></symbol>
+      <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V3m0 0L7 8m5-5 5 5" /><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" /></symbol>
+      <symbol id="i-vol" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z" /><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" /></symbol>
+      <symbol id="i-mute" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z" /><path d="m16 9 6 6m0-6-6 6" /></symbol>
+      <symbol id="i-expand" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" /></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" /></symbol>
+      <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><circle cx="12" cy="13" r="3.5" /></symbol>
+      <symbol id="i-holly" viewBox="0 0 36 28">
+        <path d="M18 16 C12 15 6 10 4 4 C9 6 13 5 16 9 C14 11 16 14 18 16 Z" fill="#3fa36d" />
+        <path d="M18 16 C24 15 30 10 32 4 C27 6 23 5 20 9 C22 11 20 14 18 16 Z" fill="#2d8356" />
+        <path d="M18 16 C15 21 11 24 6 25 C10 21 12 18 15 16 Z" fill="#2a724d" />
+        <path d="M18 16 C21 21 25 24 30 25 C26 21 24 18 21 16 Z" fill="#3a9263" />
+        <circle cx="18" cy="15" r="3.1" fill="#e6454c" />
+        <circle cx="14.2" cy="18.2" r="2.6" fill="#d93840" />
+        <circle cx="21.8" cy="18.2" r="2.6" fill="#f05a5f" />
+        <circle cx="17.2" cy="14" r="0.9" fill="#ffd9da" />
+      </symbol>
+    </svg>
+
+    <button id="btn-clean-exit" class="clean-exit" type="button">退出纯净模式 <kbd>Esc</kbd></button>
+
+    <main class="studio">
+      <section class="stage-col" aria-label="互动舞台">
+        <div id="stage-frame" class="stage-frame" data-layout="portrait">
+          <div id="rec-badge" class="rec-badge" hidden>
+            <span class="rec-dot" aria-hidden="true"></span><span id="rec-timer">REC 00:00</span>
+          </div>
+
+          <div class="cam-pane">
+            <video id="cam-video" class="cam-video" playsinline muted autoplay></video>
+            <canvas id="skeleton-canvas" class="skeleton-canvas" aria-hidden="true"></canvas>
+            <div id="debug-hud" class="debug-hud" hidden aria-hidden="true"></div>
+            <div id="cam-placeholder" class="cam-placeholder">
+              <svg class="cam-placeholder-icon" aria-hidden="true"><use href="#i-camera" /></svg>
+              <p id="cam-placeholder-text">正在加载本地手势模型…</p>
+              <button id="btn-camera-retry" class="btn btn-ghost btn-sm" type="button">开启摄像头</button>
+            </div>
+          </div>
+
+          <div class="tree-pane">
+            <canvas id="tree-canvas" class="tree-canvas" role="img" aria-label="由字符组成的 3D 圣诞树动画"></canvas>
+            <canvas id="wish-canvas" class="wish-canvas" aria-hidden="true"></canvas>
+          </div>
+
+          <div id="countdown" class="countdown" hidden aria-hidden="true">
+            <span id="countdown-num" class="countdown-num">3</span>
+            <span class="countdown-hint">准备好你的手势</span>
+          </div>
+        </div>
+        <p class="stage-caption">摄像头画面仅在本机处理 · 拖动圣诞树可旋转</p>
+      </section>
+
+      <aside class="dock" aria-label="手势步骤与控制">
+        <header class="dock-head">
+          <div class="eyebrow-row">
+            <p class="eyebrow">✦ Merry Christmas · Noël ✦</p>
+            <svg class="holly-crest" aria-hidden="true"><use href="#i-holly" /></svg>
+          </div>
+          <h1 class="title">手势圣诞树</h1>
+          <p class="lede">七个手势点亮圣诞树，最后还有一个小惊喜。</p>
+        </header>
+
+        <section id="now-card" class="now" data-active="false" aria-labelledby="now-title">
+          <div class="now-top">
+            <span id="now-step" class="now-step">01 / 08</span>
+            <span id="cam-chip" class="cam-chip" data-state="loading">
+              <span class="cam-chip-dot" aria-hidden="true"></span>
+              <span id="cam-chip-text">模型加载中</span>
+            </span>
+          </div>
+          <div class="now-body">
+            <span id="now-emoji" class="now-emoji" aria-hidden="true">🖐️</span>
+            <div class="now-copy">
+              <h2 id="now-title" class="now-title">破拳张掌</h2>
+              <p id="now-desc" class="now-desc">握拳后张开五指；或张开手掌、指尖朝上停半秒</p>
+            </div>
+          </div>
+          <!-- live readout: what the camera sees, and how far along the current gesture is -->
+          <div class="live" aria-hidden="true">
+            <div class="sense">
+              <span id="sense-emoji" class="sense-emoji"></span>
+              <span id="sense-text" class="sense-text">等待摄像头</span>
+              <span id="sense-pct" class="sense-pct"></span>
+            </div>
+            <div class="hold"><span class="hold-fill"></span></div>
+            <div class="link">
+              <span id="link-label" class="link-label">手势 → 画面</span>
+              <span class="link-bar"><span class="link-fill"></span></span>
+            </div>
+          </div>
+          <p id="now-live" class="sr-only" aria-live="polite"></p>
+        </section>
+
+        <ol id="steps" class="steps" aria-label="手势步骤"></ol>
+
+        <div class="actions">
+          <button id="btn-auto-demo" class="btn btn-primary" type="button">
+            <svg class="ico" aria-hidden="true"><use href="#i-play" /></svg>
+            <span id="btn-auto-demo-label">播放完整演示</span>
+          </button>
+          <div class="row">
+            <button id="btn-reset" class="btn" type="button">
+              <svg class="ico" aria-hidden="true"><use href="#i-reset" /></svg>重置
+            </button>
+            <button id="btn-record" class="btn btn-rec" type="button">
+              <svg class="ico" aria-hidden="true"><use id="btn-record-icon" href="#i-rec" /></svg>
+              <span id="btn-record-label">录制视频</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="settings">
+          <div class="segmented" role="group" aria-label="画面布局">
+            <button class="seg" type="button" data-layout="portrait" aria-pressed="true">竖屏 1:2</button>
+            <button class="seg" type="button" data-layout="wide" aria-pressed="false">横屏分屏</button>
+            <button class="seg" type="button" data-layout="pip" aria-pressed="false">画中画</button>
+          </div>
+          <div class="row tools">
+            <button id="btn-bgm" class="btn btn-sm" type="button" aria-pressed="false">
+              <svg class="ico" aria-hidden="true"><use href="#i-music" /></svg>八音盒
+            </button>
+            <label class="btn btn-sm" for="bgm-file-input">
+              <svg class="ico" aria-hidden="true"><use href="#i-upload" /></svg>导入音乐
+            </label>
+            <input id="bgm-file-input" class="sr-only" type="file" accept="audio/*" />
+            <button id="btn-mute" class="btn btn-sm btn-icon" type="button" aria-label="静音">
+              <svg class="ico" aria-hidden="true"><use id="btn-mute-icon" href="#i-vol" /></svg>
+            </button>
+            <button id="btn-pause" class="btn btn-sm btn-icon" type="button" aria-label="暂停动画">
+              <svg class="ico" aria-hidden="true"><use id="btn-pause-icon" href="#i-pause" /></svg>
+            </button>
+            <button id="btn-clean" class="btn btn-sm btn-icon" type="button" aria-label="纯净全屏模式">
+              <svg class="ico" aria-hidden="true"><use href="#i-expand" /></svg>
+            </button>
+          </div>
+        </div>
+
+        <footer class="dock-foot">
+          <span class="key-hint"><kbd>1</kbd>–<kbd>7</kbd> 跳到对应步骤</span>
+          <span class="key-hint"><kbd>R</kbd> 重置</span>
+          <span class="key-hint"><kbd>D</kbd> 调试</span>
+        </footer>
+      </aside>
+    </main>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
