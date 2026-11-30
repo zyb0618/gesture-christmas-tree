@@ -11,7 +11,9 @@
     <!-- Festive top fairy-light garland & ambient snow (hidden in clean recording mode) -->
     <div class="xmas-decor" aria-hidden="true">
       <svg class="xmas-garland" viewBox="0 0 1440 72" preserveAspectRatio="none">
+        <path class="garland-wire-glow" d="M-20,6 Q180,58 360,18 T720,20 T1080,18 T1460,8" />
         <path class="garland-wire" d="M-20,6 Q180,58 360,18 T720,20 T1080,18 T1460,8" />
+        <path class="garland-sockets" d="M72 17v3 M168 29v3 M264 27v3 M360 11v3 M456 19v3 M552 27v3 M648 21v3 M720 13v3 M816 25v3 M912 29v3 M1008 19v3 M1080 11v3 M1184 23v3 M1288 23v3 M1384 11v3" />
         <g class="garland-bulbs">
           <circle class="bulb b-gold" cx="72" cy="24" r="4.2" />
           <circle class="bulb b-red" cx="168" cy="36" r="4.5" />
@@ -134,8 +136,9 @@
             </div>
             <div class="hold"><span class="hold-fill"></span></div>
             <div class="link">
-              <span id="link-label" class="link-label">手势 → 画面</span>
-              <span class="link-bar"><span class="link-fill"></span></span>
+              <span id="link-label" class="link-label">画面 · 星环扩散</span>
+              <span class="link-bar" aria-hidden="true"><span class="link-fill"></span></span>
+              <span id="link-value" class="link-value">0%</span>
             </div>
           </div>
           <p id="now-live" class="sr-only" aria-live="polite"></p>

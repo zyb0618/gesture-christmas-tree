@@ -237,7 +237,17 @@ export class HandGestureController {
   async initModel() {
     this.onStatus('loading', '正在加载本地手势模型…');
     const base = import.meta.env.BASE_URL;
-    const wasmPaths = [`${base}wasm`, CDN_WASM];
+    const localWasm = `${base}wasm`;
+    let hasLocalWasm = false;
+    try {
+      // forVisionTasks() can return successfully before its loader discovers a missing WASM file.
+      // Probe first so lightweight deployments without /wasm reliably use the official CDN.
+      const probe = await fetch(`${localWasm}/vision_wasm_internal.js`, { method: 'HEAD' });
+      hasLocalWasm = probe.ok;
+    } catch {
+      hasLocalWasm = false;
+    }
+    const wasmPaths = hasLocalWasm ? [localWasm, CDN_WASM] : [CDN_WASM];
     const modelPaths = [`${base}models/hand_landmarker.task`, CDN_MODEL];
 
     let vision = null;

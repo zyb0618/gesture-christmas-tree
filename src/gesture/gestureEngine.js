@@ -720,7 +720,7 @@ export class GestureEngine {
         if (nowMs - tr.lastFistMs < 1100) {
           return { key: 'burst', emoji: '✊→🖐️', label: '破拳张掌 · 召唤星环', hold: 0.07 };
         }
-        if (tr.steady) return { key: 'open', emoji: '🖐️', label: '五指张开 · 召唤星环', hold: 0.5 };
+        if (tr.steady) return { key: 'open', emoji: '🖐️', label: '五指张开 · 召唤星环', hold: 0.7 };
       }
       return null;
     }
@@ -732,11 +732,12 @@ export class GestureEngine {
       for (const tr of live) {
         if (!tr.isPointer) continue;
         hasPointer = true;
-        const path = analyzePath(tr.tipTrail, t, 1.15, tr.path);
+        // Keep enough trajectory for slower circles, and require about 1.5 turns instead of a short arc.
+        const path = analyzePath(tr.tipTrail, t, 2.0, tr.path);
         const round = path.radius / tr.scale > 0.15 && path.roundness > 0.28;
         const turns = round ? Math.abs(path.winding) : 0;
         if (turns > 0.08) {
-          const progress = turns / 0.78;
+          const progress = turns / 1.35;
           if (!best || progress > best.progress) {
             best = { key: 'circle', emoji: '☝️', label: '画圈筑树 · 升起扫描光环', hold: 0, progress };
           }
@@ -789,9 +790,11 @@ export class GestureEngine {
         hasPointer = true;
         const path = analyzePath(tr.tipTrail, t, 1.3, tr.path);
         const sideways = path.spreadX > path.spreadY * 1.15;
-        const swings = sideways ? tr.wag.recent(t, 1.6) : 0;
+        // Four reversals mean two complete left-right trips; the longer window still allows slow wagging.
+        const swings = sideways ? tr.wag.recent(t, 3.2) : 0;
         if (swings > 0) {
-          const progress = swings / 2;
+          // Include the physical backswing currently in progress, with no jumps between recognition points.
+          const progress = (swings + tr.wag.pending(tr.tipX)) / 4;
           if (!best || progress > best.progress) {
             best = { key: 'wag', emoji: '☝️', label: '摇指绕灯 · 彩灯绕树而下', hold: 0, progress };
           }
@@ -811,7 +814,7 @@ export class GestureEngine {
         }
         // Only trigger steady two-open-palms when both palms are deliberately raised upright
         if (isUpright(opens[0].m) && isUpright(opens[1].m)) {
-          return { key: 'open2', emoji: '🙌', label: '双手张开 · 礼物落下', hold: 0.55 };
+          return { key: 'open2', emoji: '🙌', label: '双手张开 · 礼物落下', hold: 0.75 };
         }
         return null;
       }
@@ -823,12 +826,12 @@ export class GestureEngine {
 
     if (stage === 5) {
       if (live.length >= 2 && this.isHeart(live[0], live[1], this.aspect)) {
-        return { key: 'heart', emoji: '🫶', label: '双手比心 · 唤来白鹿', hold: 0.35 };
+        return { key: 'heart', emoji: '🫶', label: '双手比心 · 唤来白鹿', hold: 0.55 };
       }
       for (const tr of live) {
         const f = tr.fingers.ext;
         if (tr.pose === POSE.PINCH && !f[2] && !f[3] && !f[4]) {
-          return { key: 'fheart', emoji: '🫰', label: '指尖比心 · 唤来白鹿', hold: 0.6 };
+          return { key: 'fheart', emoji: '🫰', label: '指尖比心 · 唤来白鹿', hold: 0.8 };
         }
       }
       return null;
@@ -841,7 +844,7 @@ export class GestureEngine {
           return { key: 'wave', emoji: '👋', label: '挥手撒雪 · 细雪飘落', hold: 0.05 };
         }
         if (isLevelOrDrooping(tr.m)) {
-          return { key: 'cloud', emoji: '🫳', label: '云手撒雪 · 细雪飘落', hold: 0.45 };
+          return { key: 'cloud', emoji: '🫳', label: '云手撒雪 · 细雪飘落', hold: 0.65 };
         }
       }
       return null;

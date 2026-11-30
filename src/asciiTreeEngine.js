@@ -547,6 +547,20 @@ export class AsciiTreeEngine {
     }
     if (target <= this.stage) return false;
 
+    // A completed gesture completes its corresponding picture on the same frame. The next step
+    // never has to wait for the previous step's animation to catch up.
+    if (fromGesture) {
+      if (this.stage === 1) this.treeBuild = 1;
+      else if (this.stage === 3) this.lightsProgress = 1;
+      else if (this.stage === 4) this.giftsProgress = 1;
+      else if (this.stage === 5) this.reindeerProgress = 1;
+      else if (this.stage === 6) {
+        if (!this.snowActive) this.seedSnow(true);
+        this.snowActive = true;
+        this.snowCover = Math.max(this.snowCover, 0.2);
+      }
+    }
+
     this.completeThrough(target - 1);
     this.stage = target;
     this.gestureDriven = fromGesture;
@@ -570,8 +584,11 @@ export class AsciiTreeEngine {
       const p = this.project(0.04, TREE_BASE_Y + TREE_SPAN * 0.42, 0.4);
       this.spawnBurst(p.x, p.y, 34, [255, 252, 240], [255, 170, 190]);
     } else if (target === 7) {
-      this.snowActive = true;
-      this.seedSnow(false);
+      // Stage 6 may already have started snowfall; keep those flakes instead of making them jump.
+      if (!this.snowActive) {
+        this.snowActive = true;
+        this.seedSnow(false);
+      }
     } else if (target === 8) {
       this.wishProgress = 0.001;
       this.wishComet = 0.001;
@@ -1142,14 +1159,29 @@ export class AsciiTreeEngine {
     const present = this.handCount > 0;
     const kUp = 1 - Math.exp(-dt * 11);
     const kDown = 1 - Math.exp(-dt * 4.5);
+    // Progress uses a gentler attack than presence signals, so a brief noisy jump cannot fill the picture.
+    const kHoldUp = 1 - Math.exp(-dt * 7);
     this.sPresence = follow(this.sPresence, present ? 1 : 0, kUp, kDown);
     this.sOpen = follow(this.sOpen, present ? this.openness : 0, kUp, kDown);
     this.sFist = follow(this.sFist, present ? this.fistCharge : 0, kUp, kDown);
     this.sPinch = follow(this.sPinch, present ? this.pinchCharge : 0, kUp, kDown);
     this.sHeart = follow(this.sHeart, present ? this.heartCharge : 0, kUp, kDown);
     this.sWish = follow(this.sWish, present ? this.wishCharge : 0, kUp, kDown);
-    this.sHold = follow(this.sHold, present ? this.activeHold : 0, kUp, kDown);
+    this.sHold = follow(this.sHold, present ? this.activeHold : 0, kHoldUp, kDown);
     this.sScatter = follow(this.sScatter, present && this.snowScatter ? 1 : 0, kDown, kDown);
+
+    // sHold is the single display-frame progress source for both the UI and the picture. Applying
+    // it directly avoids a second follower (and therefore a second lag) while preserving motion.
+    if (this.stage === 1) this.treeBuild = Math.max(this.treeBuild, this.sHold);
+    else if (this.stage === 3) this.lightsProgress = Math.max(this.lightsProgress, this.sHold);
+    else if (this.stage === 4) this.giftsProgress = Math.max(this.giftsProgress, this.sHold);
+    else if (this.stage === 5) this.reindeerProgress = Math.max(this.reindeerProgress, this.sHold);
+    else if (this.stage === 6 && this.sHold > 0.02) {
+      if (!this.snowActive) this.seedSnow(true);
+      this.snowActive = true;
+      this.snowCover = Math.max(this.snowCover, this.sHold * 0.2);
+    }
+
     if (present) {
       if (this.sPresence < 0.08) {
         // A hand that just appeared starts where it is instead of sliding in from the old spot
@@ -1821,7 +1853,7 @@ export class AsciiTreeEngine {
   drawHalo() {
     // Also renders a spinning pre-halo at Stage 1 as soon as the user starts circling their finger!
     const preHalo = this.stage === 1 && this.sHold > 0.03;
-    const building = this.stage >= 2 && this.treeBuild > 0.001 && this.treeBuild < 0.995;
+    const building = this.stage >= 1 && this.treeBuild > 0.001 && this.treeBuild < 0.995;
     if (!preHalo && !building) return;
 
     const t = this.time;

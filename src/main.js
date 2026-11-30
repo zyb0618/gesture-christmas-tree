@@ -64,22 +64,24 @@ const STEPS = [
 const FINALE = { emoji: '✨', name: 'Merry Christmas', desc: '七个手势全部完成，圣诞树亮起来了。挥手可以拨动雪花，拖动画面可以旋转圣诞树' };
 const VISIBLE_STEPS = STEPS.filter((s) => !s.easter); // the prayer wish is a hidden finale
 
-// What each step's hand signal drives on screen (shown as a live meter under the progress bar).
-// Every getter returns 0..1 from the engine's continuous `control` signals.
+// The upper bar is gesture completion; the lower bar reads the same step's actual animation.
 const clamp01 = (v) => Math.max(0, Math.min(1, v || 0));
-const LINKS = [
-  { label: '手掌张开 → 星环扩散', get: (c) => c.openness },
-  { label: '画圈速度 → 松枝生长', get: (c) => c.buildBoost / 2.8 },
-  { label: '捏合力度 → 星核亮度', get: (c) => Math.max(c.pinchCharge, c.starIgnited) },
-  { label: '摇指节奏 → 彩灯下绕', get: (c, s) => s.wag },
-  { label: '握拳蓄力 → 礼盒弹出', get: (c) => c.fistCharge },
-  { label: '双手靠近 → 麋鹿显现', get: (c) => c.heartCharge },
-  { label: '挥手幅度 → 风吹雪花', get: (c, s) => Math.max(s.wind, c.snowScatter ? 0.8 : 0) },
-  { label: '挥手幅度 → 风吹雪花', get: (c, s) => Math.max(s.wind, c.snowScatter ? 0.8 : 0) },
-  { label: '挥手幅度 → 风吹雪花', get: (c, s) => Math.max(s.wind, c.snowScatter ? 0.8 : 0) }
-];
-const linkState = { wag: 0, wind: 0, value: 0, stage: -1 };
-const linkLabel = document.getElementById('link-label');
+function getSceneLink(stage, e) {
+  if (stage === 0) return { label: '画面 · 星环蓄力', value: Math.max(e.ringExpand, e.sHold) };
+  if (stage === 1) return { label: '画面 · 松枝生长', value: e.treeBuild };
+  if (stage === 2) return { label: '画面 · 星核点亮', value: e.starCoreLit };
+  if (stage === 3) return { label: '画面 · 彩灯缠绕', value: e.lightsProgress };
+  if (stage === 4) return { label: '画面 · 礼盒成形', value: e.giftsProgress };
+  if (stage === 5) return { label: '画面 · 白鹿显现', value: e.reindeerProgress };
+  if (stage === 6) {
+    return { label: '画面 · 落雪积累', value: Math.max(e.sHold, e.sScatter * 0.35, e.snowCover / 0.2) };
+  }
+  if (stage === 7) return { label: '画面 · 心愿汇聚', value: e.wishGlow };
+  return { label: '画面 · 圣诞祝福', value: e.wishProgress };
+}
+const sceneLinkState = { value: 0, key: '', pct: -1 };
+const linkLabel = $('link-label');
+const linkValue = $('link-value');
 let finaleTimer = null;
 const TOTAL = String(VISIBLE_STEPS.length).padStart(2, '0');
 
@@ -241,7 +243,6 @@ function handleGestureFrame(frame) {
   const { hint, readout, control } = frame;
 
   const finale = treeEngine.stage >= VISIBLE_STEPS.length;
-  setHold(!finale && hint.active ? hint.progress : 0);
   if (finale) setSense('✨', readout.count > 0 ? '挥手拨动雪花，拖动画面旋转圣诞树' : '把手举到镜头前，拨动雪花', readout.count > 0 ? 'seen' : 'idle');
   else if (hint.active) setSense(hint.emoji, hint.label, 'match');
   else if (hint.waiting) setSense(/稍等|等一/.test(hint.waiting) ? '⏳' : '💡', hint.waiting, 'wait');
@@ -256,21 +257,7 @@ function handleGestureFrame(frame) {
     starIgnitePlayed = false;
   }
 
-  // Live coupling meter: smoothed so it reads as "how hard the hand is pushing the scene"
-  if (control.wagTick) linkState.wag = 1;
-  linkState.wag *= 0.93;
-  const windTarget = clamp01(Math.abs(control.wind || 0) / 2.5);
-  linkState.wind += (windTarget - linkState.wind) * 0.2;
-  const link = LINKS[Math.min(treeEngine.stage, LINKS.length - 1)];
-  const raw = clamp01(link.get(control, linkState));
-  linkState.value += (raw - linkState.value) * (raw > linkState.value ? 0.35 : 0.12);
   wishOverlay.energyTarget = treeEngine.stage >= 8 ? clamp01(control.wishCharge) : 0;
-  nowCard.style.setProperty('--link', linkState.value.toFixed(3));
-  nowCard.dataset.link = linkState.value > 0.06 ? 'on' : 'off';
-  if (linkState.stage !== treeEngine.stage) {
-    linkState.stage = treeEngine.stage;
-    linkLabel.textContent = link.label;
-  }
 
   // Continuous gesture-to-animation coupling across all 8 stages
   let spin = 0;
@@ -294,12 +281,35 @@ function handleGestureFrame(frame) {
     heartCharge: control.heartCharge,
     wishCharge: control.wishCharge,
     snowScatter: control.snowScatter,
-    activeHold: control.activeHold
+    // This frame completed the previous step; its 100% hold must not charge the new step.
+    activeHold: frame.trigger ? 0 : control.activeHold
   });
 
   if (cameraState === 'ready' && readout.count !== lastHandCount) {
     lastHandCount = readout.count;
     updateChip(readout.count);
+  }
+}
+
+// One display-frame value drives both bars and the scene, including between camera detections.
+function updateSceneLink() {
+  const link = getSceneLink(treeEngine.stage, treeEngine);
+  const raw = clamp01(link.value);
+  setHold(raw);
+  const key = `${treeEngine.stage}:${link.label}`;
+  if (sceneLinkState.key !== key) {
+    sceneLinkState.key = key;
+    sceneLinkState.pct = -1;
+    linkLabel.textContent = link.label;
+  }
+  sceneLinkState.value = raw;
+  const shown = raw;
+  nowCard.style.setProperty('--link', shown.toFixed(3));
+  nowCard.dataset.link = shown > 0.01 ? 'on' : 'off';
+  const pct = Math.round(shown * 100);
+  if (pct !== sceneLinkState.pct) {
+    sceneLinkState.pct = pct;
+    linkValue.textContent = `${pct}%`;
   }
 }
 
@@ -592,6 +602,7 @@ function frame(now) {
   handController.processFrame(now, dt, treeEngine);
   treeEngine.setAudioLevel(audio.getLevel());
   treeEngine.update(dt);
+  updateSceneLink(dt);
   treeEngine.render();
   wishOverlay.updateAndRender(dt, paused);
   if (debugOn) updateHud(dt);

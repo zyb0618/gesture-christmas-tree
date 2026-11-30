@@ -169,6 +169,14 @@ export class SwingCounter {
     return false;
   }
 
+  // Progress toward the next confirmed reversal. This fills the gaps between counted wags without
+  // changing the recognition threshold: 1 is reached on the same frame that push() counts a swing.
+  pending(v) {
+    if (this.dir === 0 || this.extreme === null || this.minSwing <= 0) return 0;
+    const travelled = (this.extreme - v) * this.dir;
+    return Math.max(0, Math.min(1, travelled / this.minSwing));
+  }
+
   // Reversals completed during the last `window` seconds
   recent(now, window) {
     let n = 0;

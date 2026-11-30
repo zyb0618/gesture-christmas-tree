@@ -149,10 +149,11 @@ expectNone('open palm flashing by for 0.2s', run((t) => (t > 0.5 && t < 0.7 ? [L
 
 console.log('--- step 2: 画圈筑树');
 const circle = (hz, r, dir = 1) => (t) => [shift(LIB.point(), Math.cos(t * hz * 2 * Math.PI) * r * 0.16, dir * Math.sin(t * hz * 2 * Math.PI) * r * 0.16)];
-expectTrigger('index circle 1.2Hz r=0.6 palm', run(circle(1.2, 0.6), S(1), 3), { within: 1.3 });
-expectTrigger('index circle 0.8Hz r=1.0 palm, other direction', run(circle(0.8, 1.0, -1), S(1), 3), { within: 1.5 });
+expectTrigger('index circle 1.2Hz r=0.6 palm', run(circle(1.2, 0.6), S(1), 3), { within: 1.3, notBefore: 0.75 });
+expectTrigger('index circle 0.8Hz r=1.0 palm, other direction', run(circle(0.8, 1.0, -1), S(1), 3), { within: 1.9, notBefore: 1.2 });
 expectTrigger('small fast circle 2Hz r=0.3 palm', run(circle(2, 0.3), S(1), 3), { within: 1.3 });
 expectTrigger('circle with 15% dropped frames', run(circle(1.2, 0.6), S(1), 3, { drop: 0.15 }), { within: 1.6 });
+expectNone('one quick circle is not enough', run(circle(1.2, 0.6), S(1), 0.75));
 expectNone('still pointing finger must not advance circle', run(() => [LIB.point()], S(1), 3));
 expectTrigger('two hands: open palm + circling index', run((t) => [LIB.open({ cx: 0.5 }), ...circle(1.2, 0.6)(t).map((h) => shift(h, 0.4, 0))], S(1), 3), { within: 1.4 });
 expectNone('open palm only', run(() => [LIB.open()], S(1), 3));
@@ -179,9 +180,10 @@ expectNone('thumbs up', run(() => [LIB.thumbup()], S(2), 2));
 
 console.log('--- step 4: 摇指绕灯');
 const wag = (hz, amp) => (t) => [shift(LIB.point(), Math.sin(t * hz * 2 * Math.PI) * amp * 0.16, 0)];
-expectTrigger('index wag 2Hz ±0.5 palm', run(wag(2, 0.5), S(3), 3), { within: 1.2 });
-expectTrigger('slow wide wag 1Hz ±1.0 palm', run(wag(1, 1.0), S(3), 3), { within: 1.6 });
+expectTrigger('index wag 2Hz ±0.5 palm', run(wag(2, 0.5), S(3), 3), { within: 1.2, notBefore: 0.7 });
+expectTrigger('slow wide wag 1Hz ±1.0 palm', run(wag(1, 1.0), S(3), 3), { within: 2.2, notBefore: 1.4 });
 expectTrigger('victory-hand wag', run((t) => [shift(LIB.victory(), Math.sin(t * 12) * 0.08, 0)], S(3), 3), { within: 1.3 });
+expectNone('one left-right wag trip is not enough', run(wag(1, 1.0), S(3), 1.0));
 expectNone('still pointing finger must not advance wag', run(() => [LIB.point()], S(3), 3));
 expectNone('open palm waving', run((t) => [shift(LIB.open(), Math.sin(t * 12) * 0.1, 0)], S(3), 3));
 {
