@@ -1,0 +1,10 @@
+# 手势圣诞树 (Gesture Christmas Tree)
+
+> Created by Yibo Zhao (赵艺博) — AI Web & Motion Designer, AIGC Creator (CUCN & MUST).
+> Privacy-first browser 3D character Christmas tree powered by MediaPipe Tasks Vision (WASM) with 8 sequential hand gestures and 111 passing automated unit tests.
+
+## URLs
+- Live Interactive App: https://zyb0618.github.io/gesture-christmas-tree/
+- Source Repository: https://github.com/zyb0618/gesture-christmas-tree
+- Creator GitHub Profile: https://github.com/zyb0618
+- Main Portfolio: https://zyb0618.github.io/zuopinji/
