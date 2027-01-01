@@ -1,3 +1,5 @@
+import { createDemoTimeline } from './demoTimeline.js';
+import { bindDrag } from './drag.js';
 import { FestiveAudioEngine } from './audio.js';
 import { AsciiTreeEngine } from './asciiTreeEngine.js';
 import { HandGestureController } from './handTracker.js';
@@ -350,13 +352,10 @@ function updateChip(handCount = 0) {
 
 // ---------- demo timeline ----------
 
-let demoTimer = null;
+const demo = createDemoTimeline((stage) => treeEngine.triggerStage(stage), stopAutoDemo);
 
 function stopAutoDemo() {
-  if (demoTimer) {
-    clearTimeout(demoTimer);
-    demoTimer = null;
-  }
+  demo.stop();
   btnAutoDemoLabel.textContent = '播放完整演示';
   btnAutoDemo.querySelector('use').setAttribute('href', '#i-play');
 }
@@ -368,28 +367,12 @@ function startAutoDemo() {
   setPaused(false);
   treeEngine.reset();
 
-  // Timeline follows the reference video + grand finale wish easter egg!
-  const schedule = [0.25, 1.95, 6.5, 8.4, 12.1, 14.3, 16.1, 18.4];
-  let i = 0;
-  const next = () => {
-    if (i >= schedule.length) {
-      stopAutoDemo();
-      return;
-    }
-    const wait = (schedule[i] - (i ? schedule[i - 1] : 0)) * 1000;
-    const stage = i + 1;
-    i++;
-    demoTimer = window.setTimeout(() => {
-      treeEngine.triggerStage(stage);
-      next();
-    }, wait);
-  };
-  next();
+  demo.start();
   btnAutoDemoLabel.textContent = '停止演示';
   btnAutoDemo.querySelector('use').setAttribute('href', '#i-stop');
 }
 
-btnAutoDemo.addEventListener('click', () => (demoTimer ? stopAutoDemo() : startAutoDemo()));
+btnAutoDemo.addEventListener('click', () => (demo.active ? stopAutoDemo() : startAutoDemo()));
 
 btnReset.addEventListener('click', () => {
   stopAutoDemo();
@@ -487,6 +470,7 @@ btnMute.addEventListener('click', () => {
 
 function setPaused(next) {
   paused = next;
+  demo.setPaused(paused);
   treeEngine.setPaused(paused);
   btnPause.setAttribute('aria-label', paused ? '继续动画' : '暂停动画');
   btnPauseIcon.setAttribute('href', paused ? '#i-play' : '#i-pause');
@@ -547,26 +531,10 @@ window.addEventListener('keydown', (e) => {
 
 // ---------- drag to spin ----------
 
-let dragging = false;
-let lastX = 0;
-sceneCanvas.addEventListener('pointerdown', (e) => {
-  dragging = true;
-  lastX = e.clientX;
-  sceneCanvas.setPointerCapture(e.pointerId);
-  audio.ensureContext();
-});
-sceneCanvas.addEventListener('pointermove', (e) => {
-  if (!dragging) return;
-  const dx = e.clientX - lastX;
-  lastX = e.clientX;
-  // dragging right turns the front of the tree to the right
+bindDrag(sceneCanvas, () => audio.ensureContext(), (dx) => {
+  // Dragging right turns the front of the tree to the right.
   treeEngine.setHandDynamics({ spin: -dx * 0.09, wind: dx * 0.05 });
 });
-const endDrag = () => {
-  dragging = false;
-};
-sceneCanvas.addEventListener('pointerup', endDrag);
-sceneCanvas.addEventListener('pointercancel', endDrag);
 
 // ---------- main loop ----------
 
