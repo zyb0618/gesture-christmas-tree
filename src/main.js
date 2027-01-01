@@ -1,3 +1,4 @@
+import { bindDrag } from './drag.js';
 import { FestiveAudioEngine } from './audio.js';
 import { AsciiTreeEngine } from './asciiTreeEngine.js';
 import { HandGestureController } from './handTracker.js';
@@ -547,26 +548,10 @@ window.addEventListener('keydown', (e) => {
 
 // ---------- drag to spin ----------
 
-let dragging = false;
-let lastX = 0;
-sceneCanvas.addEventListener('pointerdown', (e) => {
-  dragging = true;
-  lastX = e.clientX;
-  sceneCanvas.setPointerCapture(e.pointerId);
-  audio.ensureContext();
-});
-sceneCanvas.addEventListener('pointermove', (e) => {
-  if (!dragging) return;
-  const dx = e.clientX - lastX;
-  lastX = e.clientX;
-  // dragging right turns the front of the tree to the right
+bindDrag(sceneCanvas, () => audio.ensureContext(), (dx) => {
+  // Dragging right turns the front of the tree to the right.
   treeEngine.setHandDynamics({ spin: -dx * 0.09, wind: dx * 0.05 });
 });
-const endDrag = () => {
-  dragging = false;
-};
-sceneCanvas.addEventListener('pointerup', endDrag);
-sceneCanvas.addEventListener('pointercancel', endDrag);
 
 // ---------- main loop ----------
 
